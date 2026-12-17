@@ -15,3 +15,26 @@ assert(r.trades.every((x,i)=>!i||x.entry>r.trades[i-1].exit))
 assert(Math.abs(r.equity[6]-100*121/116*.998**2)<1e-9)
 console.log('OK: cobertura, EMA, score, correlación, entrada, salida, costos y solapamiento')
 `)
+const document={addEventListener(){}}
+eval(['data','engine','guides','features'].map(n=>fs.readFileSync('docs/'+n+'.js','utf8')).join('\n')+`
+assert.equal(guides.length,14)
+for(let i=0;i<14;i++){
+ assert(guides[i][1].length>=3)
+ assert(guide(i).includes('Ejemplo'))
+}
+assert(usable(snapshot))
+assert(!usable([snapshot[0],[],...snapshot.slice(2)]))
+const a=Array(10).fill('')
+a[0]='60';a[6]='10'
+assert(matches({score:60,roe:10},a))
+assert(!matches({score:70,roe:null},a))
+assert(!matches({score:59,roe:100},a))
+const user={alerts:{},positions:{MSTR:{amount:1,cost:40}},weights:profiles.Equilibrado,stars:['MSTR'],notes:{}}
+assert.deepEqual(validateSettings(JSON.parse(JSON.stringify(user))),user)
+assert.throws(()=>validateSettings({...user,weights:[0]}))
+assert.throws(()=>validateSettings({...user,positions:{X:{amount:0,cost:1}}}))
+const num=v=>v.toFixed(2),pct=num,cards=(...v)=>v.join(' '),tile=(t,v)=>v,chart=s=>s.length
+assert(outcomes([100,110],[{entry:0,exit:1,ret:10}],0).includes('0.00 pp'))
+assert(rolling(Array.from({length:30},(_,i)=>i),Array.from({length:30},(_,i)=>-i)).includes('-1.00'))
+console.log('OK: guías, lotes, filtros, respaldo, referencia de costos y correlación móvil')
+`)
