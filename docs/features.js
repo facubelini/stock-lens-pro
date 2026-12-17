@@ -30,12 +30,12 @@ function restoreFilter(){
  $('.advanced').open=f.limits.some(v=>v!=='')
  order=f.order;dir=f.dir;filter()
 }
-const ratios={precio:'Precio',d:'Día',per_trailing:'PER',per_forward:'PER futuro',roe:'ROE %',profit_margin:'Margen %',beta:'Beta',score:'Score'}
+const ratios={precio:'Precio',d:'Día',per_trailing:'PER',per_forward:'PER futuro',roe:'ROE %',profit_margin:'Margen %',beta:'Beta',score:'Señal y score'}
 function columns(){return $('#fund')?.checked?ratios:cols}
 function table(){
  const keys=Object.entries(columns())
  const header=keys.map(([k,l])=>'<th>'+(page===1?btn(l+(order===k?(dir<0?' ↓':' ↑'):''),"sortBy('"+k+"')",'flat'):l)+'</th>').join('')
- const cell=(x,k)=>k==='precio'?esc(x.moneda)+' '+num(x.precio):['week','d','ema'].includes(k)?pct(x[k]):k==='score'?'<span class=badge>'+num(x.score,0)+'</span>':k==='v'&&ok(x.v)?num(x.v)+'×':num(x[k],k==='rsi'?1:2)
+ const cell=(x,k)=>k==='precio'?esc(x.moneda)+' '+num(x.precio):['week','d','ema'].includes(k)?pct(x[k]):k==='score'?badge(x):k==='v'&&ok(x.v)?num(x.v)+'×':num(x[k],k==='rsi'?1:2)
  const body=visible.map(x=>{
   let fav=saved.stars.includes(x.t)
   return '<tr><td><button class="flat '+(fav?'gold':'')+'" aria-label="Favorito '+x.t+'" aria-pressed="'+fav+'" onclick="star(\''+x.t+'\')">'+(fav?'★':'☆')+'</button>'+btn(x.t,"detail('"+x.t+"')",'flat gold')+'<small title="'+esc(x.nombre)+'">'+esc(x.nombre)+'</small></td>'+keys.map(([k])=>'<td>'+cell(x,k)+'</td>').join('')+'<td>'+chart(x.prices.slice(-30),[],true)+'</td></tr>'

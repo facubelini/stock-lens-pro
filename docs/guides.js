@@ -80,6 +80,7 @@ const guides = [
 ['Seguimiento','Usá la estrella para guardar el activo o definí un precio y una nota. Guardar conserva ambos en este navegador.']
 ],'Si el volumen relativo marca 2×, se negoció el doble del volumen promedio de las últimas 20 ruedas.']
 ]
+for(const i of [0,1,8,9,13])guides[i][1].push(['Señal del modelo',signalRule+' Abrí la ficha para ver qué impulsa y qué frena el score. Los datos marcados como atrasados o con más de 24 horas quedan sin evaluar.'])
 function guide(index) {
  const [title,items,example]=guides[index]
  return '<details class="guide"><summary><span class="guideIcon">?</span><b>Cómo funciona</b><span class="guideTopic">'+title+'</span></summary><div class="lessons">'+items.map(([label,body],i)=>'<div><h3><span>0'+(i+1)+'</span> '+label+'</h3><p>'+body+'</p></div>').join('')+'</div><div class="example"><b>Ejemplo</b> '+example+'</div></details>'

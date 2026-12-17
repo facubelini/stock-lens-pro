@@ -9,8 +9,9 @@ function merge([meta,list,w,m,f,macro],weights){
  if(!u||!z||!r)throw Error('Datos incompletos')
  const ema=r.pilares?.tendencia?.dist_ema200_pct,rs=r.rs_score,v=x.vol_ratio,d=x.var_pct
  const parts=[ok(ema)?clamp(50+ema*2):null,ok(x.rsi)?clamp(100-2*Math.abs(60-x.rsi)):null,rs,ok(z.roe)?clamp(50+z.roe*2):null,z.per_trailing>0?clamp(110-2*z.per_trailing):null,ok(v)&&ok(d)?clamp(50+25*Math.sign(d)*v):null,macro.regimen.score]
- const used=weights.map((n,i)=>ok(parts[i])?n:0),coverage=sum(used)/sum(weights)
- return {...x,...u,...z,t,ema,rs,v,d,parts,coverage,score:coverage>=.6&&!x.stale&&!u.stale&&!z.stale?Math.round(sum(used.map((n,i)=>n*(parts[i]||0)))/sum(used)):null,prices:x.spark||[],week:change(x.spark.at(-1),x.spark.at(-6)),month:change(x.spark.at(-1),x.spark.at(-22))}
+ const invalidData=!!(x.stale||u.stale||z.stale||r.stale)
+ const {score,coverage}=modelScore(parts,weights,invalidData)
+ return {...x,...u,...z,t,ema,rs,v,d,parts,coverage,score,invalidData,prices:x.spark||[],week:change(x.spark.at(-1),x.spark.at(-6)),month:change(x.spark.at(-1),x.spark.at(-22))}
  })
 }
 function returns(a){return a.slice(1).map((p,i)=>p/a[i]-1)}
