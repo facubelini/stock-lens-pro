@@ -71,7 +71,7 @@ for(const weights of Object.values(profiles)){
 delete globalThis.saved
 console.log('OK: señales, límites, vigencia y desglose para 392 activos × 4 perfiles')
 `)
-eval(['engine','filings','guidance'].map(n=>fs.readFileSync('docs/'+n+'.js','utf8')).join('\n')+`
+eval(['engine','filings','earnings','guidance'].map(n=>fs.readFileSync('docs/'+n+'.js','utf8')).join('\n')+`
 function readLocal(){return null}
 const g=guidance, snapshotDate='2026-12-18'
 for(const t of Object.keys(filings)){
@@ -98,4 +98,28 @@ const record='ABC,2025Q2,ingresos,2025-05-12,20,25,https://example.org/a,2025-08
 assert.equal(g.mergeCSV([header,record].join(String.fromCharCode(10))).at(-1).a,21)
 for(const bad of ['2025-08-05','2025-09-01','2025-02-30'])assert.throws(()=>g.mergeCSV([header,record.replace('2025-05-12',bad)].join(String.fromCharCode(10))))
 console.log('OK: guidance, fechas de corte, revisiones, consenso e importación')
+`)
+eval(['data','signals','engine','filings','earnings','guidance'].map(n=>fs.readFileSync('docs/'+n+'.js','utf8')).join('\n')+`
+function readLocal(){return null}
+const list=merge(snapshot,profiles.Equilibrado),g=guidance
+g.enrich(list)
+const symbols=g.symbolsFor(list)
+assert(list.every(x=>symbols.includes(x.t)))
+assert.equal(new Set(symbols).size,symbols.length)
+assert(g.symbolsFor([...list,{t:'NEW.TEST'}]).includes('NEW.TEST'))
+assert.equal(list.find(x=>x.t==='SPY').gInfo,null)
+assert(g.asOf('MSTR','2026-12-18').some(x=>x.closed))
+assert(!g.asOf('MSFT','2026-12-17').some(x=>x.rounded))
+assert(g.asOf('MSFT','2026-12-18').some(x=>x.rounded))
+assert(!g.asOf('MSFT','2026-12-18',true).some(x=>x.rounded))
+for(const t of symbols){
+ const sample=g.asOf(t,'2026-12-18')
+ for(const x of sample){
+  if(x.closed)assert(x.link.startsWith('https://')&&ok(x.a)&&x.reported<='2026-12-18')
+  if(x.rounded)assert(!x.r&&x.bandSource.startsWith('https://')&&x.closed)
+  if(x.plan&&x.closed)assert(x.plan[0]<x.reported)
+ }
+ if(g.score(sample).n<4)assert.equal(g.score(sample).value,null)
+}
+console.log('OK: universo general, fechas, fuentes y cobertura de ingresos')
 `)
