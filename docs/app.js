@@ -7,19 +7,19 @@ function save(){
  catch{note('Cambios en memoria. Descargá un respaldo antes de salir.');return false}
 }
 saved.stars??=[];saved.weights??=profiles.Equilibrado;saved.positions??={};saved.alerts??={};saved.notes??={}
-function init(){rows=merge(data,saved.weights);meta=data[0];macro=data[5]}
+function init(){rows=merge(data,saved.weights);meta=data[0];macro=data[5];refreshSeven()}
 init()
 const find=t=>rows.find(x=>x.t===t), tickers=rows.map(x=>x.t).sort(),active=x=>saved.alerts[x.t]&&ok(x.precio)&&(saved.alerts[x.t].up?x.precio>=saved.alerts[x.t].p:x.precio<=saved.alerts[x.t].p)
-const pages=['Resumen','Explorador','Industrias','CEDEARs','Comparador','Backtesting','Macroeconomía','Mi cartera','Seguimiento','Configurar score','Calidad de datos','Históricos CSV','Criptomonedas']
+const pages=['Resumen','Explorador','Industrias','CEDEARs','Comparador','Backtesting','Macroeconomía','Mi cartera','Seguimiento','Configurar score','Calidad de datos','Históricos CSV','Criptomonedas','Super Screener','Screener técnico','Consenso']
 const paths=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0','M4 19V9h4v10zM10 19V4h4v15zM16 19v-7h4v7z','M3 6h18v12H3zM10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0','M3 7h17l-4-4M21 17H4l4 4','M3 3v18h18M6 15l5-6 4 3 6-8','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18','M3 7h18v13H3zM9 7V4h6v3M3 12h18','M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z','M3 6h18M3 12h18M3 18h18M8 4v4M16 10v4M10 16v4','M12 3l8 3v7q0 5-8 9-8-4-8-9V6zM8 12l3 3 5-6']
 function render(){
  try{page=Math.max(0,pages.indexOf(decodeURIComponent(location.hash.slice(1))))}catch{page=0}
- $('nav').innerHTML=pages.map((s,i)=>({0:'MERCADO',4:'ANÁLISIS',7:'PERSONAL',11:'OTRAS FUENTES',9:'SISTEMA'}[i]?'<small>'+({0:'MERCADO',4:'ANÁLISIS',7:'PERSONAL',11:'OTRAS FUENTES',9:'SISTEMA'}[i])+'</small>':'')+'<a href="#'+s+'" class="'+(i===page?'on':'')+'"><svg viewBox="0 0 24 24"><path d="'+(paths[i]||paths[5])+'"/></svg>'+s+'</a>').join('')
+ $('nav').innerHTML=[0,1,13,14,15,2,3,4,5,6,7,8,9,10,11,12].map(i=>({0:'MERCADO',4:'ANÁLISIS',7:'PERSONAL',11:'OTRAS FUENTES',9:'SISTEMA'}[i]?'<small>'+({0:'MERCADO',4:'ANÁLISIS',7:'PERSONAL',11:'OTRAS FUENTES',9:'SISTEMA'}[i])+'</small>':'')+'<a href="#'+pages[i]+'" class="'+(i===page?'on':'')+'"><svg viewBox="0 0 24 24"><path d="'+(paths[i]||paths[5])+'"/></svg>'+pages[i]+'</a>').join('')
  $('aside').classList.remove('open')
  statusText()
- app.innerHTML='<div class=bar><h1>'+(page?pages[page]:'Resumen de mercado')+'</h1><a href="#Seguimiento">☆ '+saved.stars.length+' favoritos · '+rows.filter(active).length+' alertas activadas</a></div>'+guide(page)+'<div id=view></div>'
+ app.innerHTML='<div class=bar><h1>'+(page?pages[page]:'Resumen de mercado')+'</h1><a href="#Seguimiento">☆ '+saved.stars.length+' favoritos · '+rows.filter(active).length+' alertas activadas</a></div>'+guide(page>=13?page+1:page)+'<div id=view></div>'
  document.title=pages[page]+' · Stock Lens Pro'
- ;[home,explore,sectors,cedears,compare,backtest,economy,portfolio,watch,settings,quality,historical,cryptoPanel ][page]()
+ ;[home,explore,sectors,cedears,compare,backtest,economy,portfolio,watch,settings,quality,historical,cryptoPanel,showDesk,showDesk,showDesk ][page]()
 
  if(page===9)$('#view').insertAdjacentHTML('beforeend',backups())
  if(page===10)$('#view').insertAdjacentHTML('afterbegin','<p>El panel consulta la fuente al abrir y cada 15 minutos mientras está visible. Si hay un lote nuevo durante una edición, aplicalo con Actualizar.</p>')
@@ -38,7 +38,7 @@ function home(){
  const ups=rows.filter(x=>x.d>0).length,downs=rows.filter(x=>x.d<0).length,ratio=ups/rows.length*100
  $('#view').innerHTML=cards(...['SPY','QQQ','IBIT'].map(t=>{let x=find(t);return tile(t+' · USD',num(x.precio),pct(x.d)+' hoy')}),tile('VIX',num(macro.vix.valor),pct(macro.vix.cambio_pct)),tile('CCL · ARS',num(meta.ccl_data912),'Referencia Data912'))+
  '<div class=split><article id=chart></article><article><div class=bar><h2>Amplitud de mercado</h2><a href="#Industrias">↗</a></div><div class=ring style="background:conic-gradient(var(--g) '+ratio+'%,var(--r) '+ratio+'% '+(ups+downs)*100/rows.length+'%,#485466 0)"><div><b class=big>'+num(ratio,1)+'%</b><small>en alza</small></div></div><div class=bar><span class=up>↗ '+ups+' suben</span><span class=down>↘ '+downs+' bajan</span><small>'+rows.length+' activos</small></div><div class=bar>Sobre EMA200 <b>'+rows.filter(above).length+'</b></div><div class=bar>Volumen ≥ 1,5× <b>'+rows.filter(x=>x.v>=1.5).length+'</b></div><a href="#Macroeconomía">Régimen · '+num(macro.regimen.score,1)+' / 100 →</a></article></div>'+
- '<article>'+signalSummary()+'<div class=bar><h2>Radar de oportunidades</h2>'+opt('radar',['Mayor score','Mayores subas','Mayores bajas','Volumen inusual','Sobre EMA200'],'Mayor score','radar()')+'<a href="#Explorador">Ver todos →</a></div><div id=table></div></article><br><article><div class=bar><h2>Industrias líderes · mínimo 3 activos</h2><a href="#Industrias">Ver mapa →</a></div>'+heat('d',3,12)+'</article>';plot();radar()
+ '<article><div class="bar launch"><a href="#Super Screener">Super Screener ↗</a><a href="#Screener técnico">Técnico D / S / M ↗</a><a href="#Consenso">Consenso ↗</a></div>'+signalSummary()+'<div class=bar><h2>Radar de oportunidades</h2>'+opt('radar',['Mayor score','Mayores subas','Mayores bajas','Volumen inusual','Sobre EMA200'],'Mayor score','radar()')+'<a href="#Explorador">Ver todos →</a></div><div id=table></div></article><br><article><div class=bar><h2>Industrias líderes · mínimo 3 activos</h2><a href="#Industrias">Ver mapa →</a></div>'+heat('d',3,12)+'</article>';plot();radar()
 }
 function plot(){
  let x=find(focusTicker),a=x.prices.slice(-period)
@@ -46,16 +46,16 @@ function plot(){
 }
 function radar(){let i=$('#radar').selectedIndex;visible=rows.filter(x=>i===4?above(x):i===3?x.v>=1.5:i===0?ok(x.score):ok(x.d)).sort((a,b)=>i===1?b.d-a.d:i===2?a.d-b.d:i===3?b.v-a.v:b.score-a.score).slice(0,8);table()}
 const cols={precio:'Precio',d:'Día',week:'5 R',rsi:'RSI 14',ema:'Dist. EMA200',v:'Vol. rel.',score:'Señal y score'}
-function star(t){saved.stars=saved.stars.includes(t)?saved.stars.filter(s=>s!==t):saved.stars.concat(t);save();if(page===8)watch();else if(page===1)filter();else if($('#table'))table();$('#app>.bar a').textContent='☆ '+saved.stars.length+' favoritos · '+rows.filter(active).length+' alertas activadas'}
+function star(t){saved.stars=saved.stars.includes(t)?saved.stars.filter(s=>s!==t):saved.stars.concat(t);save();if(deskPages.includes(page)&&$('#deskRows'))drawDesk();else if(page===8)watch();else if(page===1)filter();else if($('#table'))table();$('#app>.bar a').textContent='☆ '+saved.stars.length+' favoritos · '+rows.filter(active).length+' alertas activadas'}
 function sortBy(k){dir=k===order?-dir:-1;order=k;filter()}
 function explore(){
- $('#view').innerHTML='<article><div class=bar><input placeholder="Filtrar ticker o nombre" id=filter oninput="filter()">'+opt('mode',['Todas','Sobre EMA200','Volumen ≥ 1,5×','RSI < 35','Caída ≥ 30% y ROE positivo','Favoritos',...signalLabels],mode,'filter()')+opt('industry',['Todas las industrias',...new Set(rows.map(x=>x.industria).sort())],industry,'filter()')+opt('currency',['Todas las monedas','USD','ARS','BRL'],'','filter()')+btn('Exportar CSV','csv()','primary')+'</div>'+advanced()+'<div class=bar><span id=count></span><a href="#Configurar score">Ajustar score →</a></div><div id=table></div></article>';filter()
+ $('#view').innerHTML='<article><div class=bar><input placeholder="Filtrar ticker o nombre" id=filter oninput="filter()">'+opt('mode',['Todas','Sobre EMA200','Volumen ≥ 1,5×','RSI < 35','Caída ≥ 30% y ROE positivo','Favoritos',...signalLabels],mode,'filter()')+opt('industry',['Todas las industrias',...new Set(rows.map(x=>x.industria).sort())],industry,'filter()')+opt('currency',['Todas las monedas','USD','ARS','BRL'],'','filter()')+btn('Exportar CSV','csv()','primary')+'</div><div class=bar><label>Cruzar con el original'+opt('alignment',['Todos los activos','Super en compra','Compra diaria','Pro y Super sin venta','Triple coincidencia','Conflicto','Venta en algún plazo','Cerca en algún plazo','Cruce o divergencia'],'','filter()')+'</label><a href="#Consenso">Comparar señales →</a></div>'+advanced()+'<div class=bar><span id=count></span><a href="#Configurar score">Ajustar score →</a></div><div id=table></div></article>';$('#alignment').disabled=!deskState.byTicker.size;filter();ensureDesk()
 }
 function filter(){
  const a=limits()
  $('#rules').textContent=a.some(v=>v!=='')?' · '+a.filter(v=>v!=='').length+' condiciones':''
  if(!Object.hasOwn(columns(),order)){order='score';dir=-1}
- mode=val('mode');industry=val('industry');visible=rows.filter(x=>matches(x,a)&&(!$('#industry').selectedIndex||industry===x.industria)&&(!$('#currency').selectedIndex||x.moneda===val('currency'))&&(x.t+' '+x.nombre).toLowerCase().includes(val('filter').toLowerCase())&&($('#mode').selectedIndex>=6?classify(x).state===$('#mode').selectedIndex-6:[true,above(x),x.v>=1.5,ok(x.rsi)&&x.rsi<35,x.high_52w>0&&x.precio>0&&x.precio<=.7*x.high_52w&&x.roe>0,saved.stars.includes(x.t)][ $('#mode').selectedIndex])).sort((a,b)=>!ok(a[order])?1:!ok(b[order])?-1:dir*(a[order]-b[order]));$('#count').textContent=visible.length+' de '+rows.length+' activos';table()}
+ mode=val('mode');industry=val('industry');visible=rows.filter(x=>deskFilter(x)&&matches(x,a)&&(!$('#industry').selectedIndex||industry===x.industria)&&(!$('#currency').selectedIndex||x.moneda===val('currency'))&&(x.t+' '+x.nombre).toLowerCase().includes(val('filter').toLowerCase())&&($('#mode').selectedIndex>=6?classify(x).state===$('#mode').selectedIndex-6:[true,above(x),x.v>=1.5,ok(x.rsi)&&x.rsi<35,x.high_52w>0&&x.precio>0&&x.precio<=.7*x.high_52w&&x.roe>0,saved.stars.includes(x.t)][ $('#mode').selectedIndex])).sort((a,b)=>!ok(a[order])?1:!ok(b[order])?-1:dir*(a[order]-b[order]));$('#count').textContent=visible.length+' de '+rows.length+' activos';table()}
 function csv(){let a=document.createElement('a');a.download='stock-lens.csv';a.href=URL.createObjectURL(new Blob([['Ticker;Moneda;Señal;Motivos;'+Object.values(columns()).join(';'),...visible.map(x=>[x.t,x.moneda,signalLabels[classify(x).state],reason(classify(x)),...Object.keys(columns()).map(k=>x[k])].join(';'))].join('\n')]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
 function heat(k,min=1,max=500){
@@ -70,11 +70,11 @@ function paint(){$('#heat').innerHTML=heat(['d','week','month','rsi','ema'][$('#
 let current
 function detail(t){
  current=t;let x=find(t),a=saved.alerts[t]
- dlg.innerHTML='<div class=bar><h1>'+t+' · '+esc(x.nombre)+'</h1>'+btn('Cerrar ×','dlg.close()')+'</div><p>'+esc(x.industria)+' · '+esc(x.pais)+'</p>'+guide(13)+'<div class=bar><span class=big>'+esc(x.moneda)+' '+num(x.precio)+' '+pct(x.d)+'</span>'+btn(saved.stars.includes(t)?'★ Quitar de favoritos':'☆ Seguir','star(current);detail(current)')+'</div>'+explain(x)+chart(x.prices)+'<small>Últimas '+x.prices.length+' ruedas · Mín. '+num(Math.min(...x.prices))+' · Máx. '+num(Math.max(...x.prices))+'</small>'+cards(tile('RSI 14',num(x.rsi)),tile('Dist. EMA200',pct(x.ema)),tile('Fuerza relativa',num(x.rs)),tile('Volumen relativo',num(x.v)+'×'))+
+ dlg.innerHTML='<div class=bar><h1>'+t+' · '+esc(x.nombre)+'</h1>'+btn('Cerrar ×','dlg.close()')+'</div><p>'+esc(x.industria)+' · '+esc(x.pais)+'</p>'+guide(13)+'<div class=bar><span class=big>'+esc(x.moneda)+' '+num(x.precio)+' '+pct(x.d)+'</span>'+btn(saved.stars.includes(t)?'★ Quitar de favoritos':'☆ Seguir','star(current);detail(current)')+'</div><div id=extraReport>'+voteReport(t)+'</div>'+explain(x)+chart(x.prices)+'<small>Últimas '+x.prices.length+' ruedas · Mín. '+num(Math.min(...x.prices))+' · Máx. '+num(Math.max(...x.prices))+'</small>'+cards(tile('RSI 14',num(x.rsi)),tile('Dist. EMA200',pct(x.ema)),tile('Fuerza relativa',num(x.rs)),tile('Volumen relativo',num(x.v)+'×'))+
  '<div class=grid><article><h2>Score · '+num(x.score,0)+' / 100</h2><p>Cobertura de pesos '+num(x.coverage*100,0)+'%</p>'+factors.map((l,i)=>l+' · '+num(x.parts[i],1)+meter(x.parts[i])).join('')+'</article><article><h2>Fundamentales</h2><br>'+Object.entries({'PER':x.per_trailing,'PER futuro':x.per_forward,'PEG':x.peg,'ROE %':x.roe,'Margen %':x.profit_margin,'Beta':x.beta,'Máximo 52 sem.':x.high_52w,'Mínimo 52 sem.':x.low_52w}).map(([l,v])=>'<div class=bar>'+l+'<b>'+num(v)+'</b></div>').join('')+'Balance previsto · '+esc(x.proximo_earnings?.fecha||'—')+'</article></div><details><summary>Estacionalidad mensual</summary>'+(x.estacionalidad||[]).map(e=>'<div class=bar>Mes '+e.mes+' · '+e.n+' años '+pct(e.retorno_prom)+'</div>').join('')+'</details><br><div class=row>'+opt('side',['Precio ≥','Precio ≤'],a&&!a.up?'Precio ≤':'Precio ≥')+field('Alerta en '+esc(x.moneda),'target',a?.p)+'<label>Nota personal<input id=note value="'+esc(saved.notes[t])+'"></label>'+btn('Guardar','record()','primary')+'</div><p>Alertas locales al actualizar el panel. Dejá el umbral vacío para eliminarlo.</p>'
  dlg.querySelector('.grid').insertAdjacentHTML('afterend',technicalSummary(x))
  if(!dlg.open)dlg.showModal()
- dlg.scrollTop=0
+ dlg.scrollTop=0;ensureDesk()
 }
 function record(){if($('#target').validity.badInput||val('target')&&n('target')<=0)return alert('Ingresá un precio positivo');saved.notes[current]=val('note');if(n('target'))saved.alerts[current]={p:n('target'),up:!$('#side').selectedIndex};else delete saved.alerts[current];save();dlg.close()
  if(page===8)watch()
@@ -135,6 +135,6 @@ search.oninput=()=>{let s=search.value.trim().toUpperCase();$('#results').innerH
 function clearSearch(){search.value='';$('#results').innerHTML=''}
 document.onclick=e=>{if(!e.target.closest('#search'))clearSearch();if(!e.target.closest('aside,#menu'))$('aside').classList.remove('open')}
 document.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();dlg.close();search.focus()}if(e.key==='Escape'){clearSearch();$('aside').classList.remove('open')};if(e.key==='Enter'&&document.activeElement===search)$('#results button')?.click()}
-$('#refresh').onclick=()=>update(false);render();update(true)
+readPrefs();$('#refresh').onclick=()=>update(false);update(true);render()
 setInterval(()=>{if(document.visibilityState==='visible')update(true)},900000)
 

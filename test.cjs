@@ -17,8 +17,8 @@ console.log('OK: cobertura, EMA, score, correlación, entrada, salida, costos y 
 `)
 const document={addEventListener(){}}
 eval(['data','signals','engine','guides','features'].map(n=>fs.readFileSync('docs/'+n+'.js','utf8')).join('\n')+`
-assert.equal(guides.length,14)
-for(let i=0;i<14;i++){
+assert.equal(guides.length,17)
+for(let i=0;i<17;i++){
  assert(guides[i][1].length>=3)
  assert(guide(i).includes('Ejemplo'))
 }

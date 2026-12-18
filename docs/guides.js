@@ -85,3 +85,25 @@ function guide(index) {
  const [title,items,example]=guides[index]
  return '<details class="guide"><summary><span class="guideIcon">?</span><b>Cómo funciona</b><span class="guideTopic">'+title+'</span></summary><div class="lessons">'+items.map(([label,body],i)=>'<div><h3><span>0'+(i+1)+'</span> '+label+'</h3><p>'+body+'</p></div>').join('')+'</div><div class="example"><b>Ejemplo</b> '+example+'</div></details>'
 }
+
+guides.push(
+['Entendé el Super Screener original',[
+ ['Siete votos','El técnico, Warren, rotación, señales, setups, figuras y el score original del listado votan entre −1 y +1. Se parte de 50 y se suma 50 veces el promedio ponderado de votos disponibles. Este cálculo es independiente del score Pro.'],
+ ['Umbrales','Se requieren al menos tres fuentes con opinión. Compra empieza en 62 y Compra fuerte en 75. Un régimen mixto sube ambos cortes 4 puntos y uno defensivo los sube 8. Neutral empieza en 42. Evitar no ordena vender.'],
+ ['Filtros y pesos','Elegí un mínimo de votos a favor, rotación, favoritos o precio sobre EMA200. Cambiá los pesos de 0 a 5 o recuperá los originales. Las preferencias se guardan por separado. La estrella se cambia desde la ficha.'],
+ ['Lectura de la tabla','Δ orig. compara las últimas dos fechas del historial con los pesos originales. Un guion indica que no hay dos observaciones. El filtro sobre EMA200 usa la distancia real y no altera el voto Warren heredado. Abrí el ticker para auditar los aportes.']
+],'Un promedio ponderado de 0,4 da 70 puntos. Con régimen mixto supera el mínimo de compra de 66, pero no alcanza los 79 de compra fuerte.'],
+['Leé los tres plazos del original',[
+ ['Señales','Compra identifica confluencia alcista y retroceso a una referencia. Cerca indica aproximación y Extendido indica distancia excesiva. Venta señala confluencia bajista en ese plazo. Neutral indica que no se cumple un patrón definido.'],
+ ['Convicción','Compra suma 4, Cerca 2,5, Extendido 0,5, Neutral 0 y Venta resta 3. El diario pesa 0,8, el semanal 1,1 y el mensual 1,1. La tabla se ordena inicialmente por la suma ponderada.'],
+ ['Filtros y eventos','Combiná las tres ventanas o elegí una tarjeta diaria. Eventos cuenta divergencias de RSI, acumulación o distribución y cruces publicados. El ticker muestra hace cuántas ruedas aparecieron y el motivo técnico de cada plazo.'],
+ ['Evidencia','Desplegá los resultados históricos debajo de la tabla. Compará con la base sin filtro en el mismo horizonte. Las señales no son órdenes ni tienen rentabilidad garantizada.']
+],'Una compra diaria y una venta semanal con mensual neutral dan 3,2 menos 3,3, es decir −0,1 de convicción.'],
+['Detectá coincidencias y señales opuestas',[
+ ['Triple coincidencia','Pro, Super y el técnico diario dan compra sin venta en los otros plazos. Pro y Super agrupa los casos en que esos dos coinciden y el diario no confirma. Son fuentes relacionadas y pueden compartir errores.'],
+ ['Señales divididas','Conflicto combina compra de Pro, Super o diario con venta técnica en cualquier plazo. Venta técnica indica que existe una venta sin esas compras. Parcial agrupa el resto de compras sin consenso. Sin compra no equivale a vender.'],
+ ['Controles de calidad','Sin evaluar toma prioridad si falta un plazo, hay datos atrasados, la cobertura Pro no alcanza o el Super carece de fuentes suficientes. Las etiquetas de cada motor se conservan para poder auditarlo.'],
+ ['Comparación','Marcá hasta cuatro tickers. La selección permanece al cambiar de filtro. Abrí la ficha para ver cifras, motivos, votación, historial, rotación y lectura técnica por plazo. El CSV exporta las filas filtradas.']
+],'Un Super de 80 junto a una compra Pro y un diario neutral aparece en Pro y Super si no hay ventas. Si el semanal marca venta, pasa a Conflicto.'])
+guides[1][1].push(['Cruzar con el original','Combiná el filtro de coincidencias con tus límites técnicos y fundamentales. Se habilita al sincronizar el mismo lote de mercado. La pestaña Consenso explica las discrepancias.'])
+guides[13][1].push(['Lectura original','Arriba del diagnóstico Pro se muestran los tres plazos, el consenso y los votos del Super. Las señales que usan una referencia diferente pueden discrepar aunque los datos de partida sean los mismos.'])

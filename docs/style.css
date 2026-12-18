@@ -152,3 +152,18 @@ aside strong svg{width:27px}
 .report details{padding:11px 0;border-top:1px solid var(--b);font-size:13px}.report table{margin-top:10px}.report td small{max-width:none}
 .report>small{display:block;line-height:1.6}.report .notice{font-size:12px}
 @media(max-width:750px){.signalSummary,.checks{grid-template-columns:1fr 1fr}.drivers{grid-template-columns:1fr;gap:4px}.report td small{white-space:normal;max-width:104px}.decision{font-size:11px}}
+.launch{background:#0f141d;padding:12px 16px;border-radius:10px;font-weight:600}
+.deskFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.deskFilters input,.deskFilters select{min-width:0;width:100%}.deskOpts{margin:16px 0}
+.tag7{display:inline-block;border-radius:6px;padding:4px 7px;background:rgba(var(--tone),.095);font-weight:600;font-size:12px}
+.modelRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;margin:12px 0 18px}
+.modelRow>div{background:#0e131c;border:1px solid var(--b);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.modelRow p{margin-bottom:4px}.modelRow small{font-size:12px}.tfLine{display:grid;grid-template-columns:175px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--b);font-size:13px}
+.tfLine>span{color:#c2cdde}.votes{margin-bottom:16px}.votes h3,#deskCompare h3{font-size:14px}
+.votes details{margin-top:15px}.votes td:nth-child(2){white-space:normal;text-align:left;min-width:145px}
+.votes td,.votes th{padding:8px;font-size:12px}.votes .scroll{max-height:315px;margin:10px 0}
+#deskRows{max-height:62vh}#deskRows td{padding:8px 7px}#deskRows input{vertical-align:middle}
+#deskRows .decision{padding:6px 8px}.evidence h3{margin-top:16px}
+#deskRows td:first-child{min-width:110px}#deskRows td small{max-width:130px}
+nav a.on{box-shadow:inset 3px 0 var(--a)}
+@media(max-width:700px){.tfLine{grid-template-columns:1fr}.modelRow{grid-template-columns:1fr}.votes td:first-child{max-width:112px;white-space:normal}.deskFilters{grid-template-columns:1fr 1fr}.deskFilters label{min-width:0}.launch{font-size:12px}#deskRows td small{max-width:94px}}

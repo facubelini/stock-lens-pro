@@ -12,7 +12,7 @@ function matches(x,a){
  return dimensions.every(([key,,sign],i)=>a[i]===''||(ok(x[key])&&sign*(x[key]-Number(a[i]))>=0&&(key!=='per_trailing'||x[key]>0)))
 }
 function storeFilter(){
- saved.filter={limits:limits(),mode,industry,query:val('filter'),currency:val('currency'),fund:$('#fund').checked,order,dir}
+ saved.filter={limits:limits(),alignment:val('alignment'),mode,industry,query:val('filter'),currency:val('currency'),fund:$('#fund').checked,order,dir}
  if(save())note('Filtro guardado en este navegador')
 }
 function resetFilters(){
@@ -21,7 +21,7 @@ function resetFilters(){
 function restoreFilter(){
  const f=saved.filter
  if(!f)return note('Primero guardá una combinación de filtros.')
- for(const [key,v] of Object.entries({currency:f.currency,mode:f.mode,industry:f.industry})){
+ for(const [key,v] of Object.entries({alignment:f.alignment,currency:f.currency,mode:f.mode,industry:f.industry})){
   if([...$('#'+key).options].some(o=>o.value===v))$('#'+key).value=v
  }
  $('#filter').value=f.query
@@ -156,7 +156,7 @@ async function update(auto=false){
  merge(next,saved.weights)
  let cached=true
  try{localStorage.setItem('lens-market-v2',JSON.stringify(next))}catch{cached=false}
- if(dlg.open||(auto&&(page!==0||document.activeElement?.matches('input,select')))){
+ if(dlg.open||(auto&&((page!==0&&!deskPages.includes(page)&&page!==1)||document.activeElement?.matches('input,select')||deskState.edited))){
  source='Hay datos nuevos';note('Actualizá cuando termines de editar para aplicar el nuevo lote.');return
  }
  data=next;init();tickers.splice(0,tickers.length,...rows.map(x=>x.t).sort())
@@ -164,7 +164,7 @@ async function update(auto=false){
  note(cached?'Nuevo lote aplicado':'Se actualizó esta sesión. No hay espacio para guardar el lote.')
  }else{source='Verificado';if(!auto)note('Ya tenés el último lote publicado.')}
  }catch{source='Sin verificar';if(!auto)note('No se pudo validar un lote nuevo. Conservamos los datos anteriores.')}
- finally{statusText();button.disabled=false;button.textContent='↻ Actualizar';inFlight=false}
+ finally{statusText();button.disabled=false;button.textContent='↻ Actualizar';inFlight=false;syncSeven(!auto)}
 }
 function technicalSummary(x){
  const position=x.high_52w>x.low_52w&&ok(x.precio)&&ok(x.low_52w)?100*(x.precio-x.low_52w)/(x.high_52w-x.low_52w):null
