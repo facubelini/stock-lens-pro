@@ -1,7 +1,7 @@
 const dimensions=[
  ['score','Score mínimo',1],['rsi','RSI mínimo',1],['rsi','RSI máximo',-1],
  ['rs','Fuerza RS mínima',1],['v','Volumen mínimo ×',1],['ema','Dist. EMA200 mín. %',1],
- ['roe','ROE mínimo %',1],['per_trailing','PER positivo máx.',-1],['profit_margin','Margen mínimo %',1],['beta','Beta máxima',-1]
+ ['roe','ROE mínimo %',1],['per_trailing','PER positivo máx.',-1],['profit_margin','Margen mínimo %',1],['beta','Beta máxima',-1],['gscore','Guidance Score mínimo',1],['growthG','Crecimiento guiado mín. %',1],['dropG','Caída desde máximo 52 s mín. %',1]
 ]
 function advanced(){
  const fields=dimensions.map(([,title],i)=>'<label>'+title+'<input type=number step=any id="num'+i+'" oninput="filter()"></label>').join('')
@@ -12,7 +12,7 @@ function matches(x,a){
  return dimensions.every(([key,,sign],i)=>a[i]===''||(ok(x[key])&&sign*(x[key]-Number(a[i]))>=0&&(key!=='per_trailing'||x[key]>0)))
 }
 function storeFilter(){
- saved.filter={limits:limits(),alignment:val('alignment'),mode,industry,query:val('filter'),currency:val('currency'),fund:$('#fund').checked,order,dir}
+ saved.filter={gfilter:val('gfilter'),limits:limits(),alignment:val('alignment'),mode,industry,query:val('filter'),currency:val('currency'),fund:$('#fund').checked,order,dir}
  if(save())note('Filtro guardado en este navegador')
 }
 function resetFilters(){
@@ -21,7 +21,7 @@ function resetFilters(){
 function restoreFilter(){
  const f=saved.filter
  if(!f)return note('Primero guardá una combinación de filtros.')
- for(const [key,v] of Object.entries({alignment:f.alignment,currency:f.currency,mode:f.mode,industry:f.industry})){
+ for(const [key,v] of Object.entries({gfilter:f.gfilter,alignment:f.alignment,currency:f.currency,mode:f.mode,industry:f.industry})){
   if([...$('#'+key).options].some(o=>o.value===v))$('#'+key).value=v
  }
  $('#filter').value=f.query
@@ -31,7 +31,7 @@ function restoreFilter(){
  order=f.order;dir=f.dir;filter()
 }
 const ratios={precio:'Precio',d:'Día',per_trailing:'PER',per_forward:'PER futuro',roe:'ROE %',profit_margin:'Margen %',beta:'Beta',score:'Señal y score'}
-function columns(){return $('#fund')?.checked?ratios:cols}
+function columns(){const c=$('#fund')?.checked?ratios:cols;return page===1?{...c,gscore:'Guidance',growthG:'Guía interanual %'}:c}
 function table(){
  const keys=Object.entries(columns())
  const header=keys.map(([k,l])=>'<th>'+(page===1?btn(l+(order===k?(dir<0?' ↓':' ↑'):''),"sortBy('"+k+"')",'flat'):l)+'</th>').join('')
@@ -61,7 +61,7 @@ function validateSettings(s){
  !map(s.notes,x=>typeof x==='string')||!map(s.positions,x=>x&&pos(x.cost)&&pos(x.amount))||!map(s.alerts,x=>x&&pos(x.p)&&typeof x.up==='boolean'))throw Error()
  let clean={stars:[...new Set(s.stars)],weights:s.weights,notes:s.notes,positions:s.positions,alerts:s.alerts}
  let f=s.filter
- if(f&&Array.isArray(f.limits)&&f.limits.length===dimensions.length&&f.limits.every(v=>typeof v==='string'&&ok(Number(v)))&&[f.mode,f.industry,f.query,f.currency].every(v=>typeof v==='string')&&Object.hasOwn({...cols,...ratios},f.order)&&[1,-1].includes(f.dir))clean.filter=f
+ if(f&&Array.isArray(f.limits)&&[10,dimensions.length].includes(f.limits.length)&&f.limits.every(v=>typeof v==='string'&&ok(Number(v)))&&[f.mode,f.industry,f.query,f.currency].every(v=>typeof v==='string')&&Object.hasOwn({...cols,...ratios,gscore:1,growthG:1},f.order)&&[1,-1].includes(f.dir))clean.filter=f
  return clean
 }
 async function restore(file){

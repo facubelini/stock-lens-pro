@@ -17,14 +17,14 @@ console.log('OK: cobertura, EMA, score, correlación, entrada, salida, costos y 
 `)
 const document={addEventListener(){}}
 eval(['data','signals','engine','guides','features'].map(n=>fs.readFileSync('docs/'+n+'.js','utf8')).join('\n')+`
-assert.equal(guides.length,17)
-for(let i=0;i<17;i++){
+assert.equal(guides.length,18)
+for(let i=0;i<18;i++){
  assert(guides[i][1].length>=3)
  assert(guide(i).includes('Ejemplo'))
 }
 assert(usable(snapshot))
 assert(!usable([snapshot[0],[],...snapshot.slice(2)]))
-const a=Array(10).fill('')
+const a=Array(dimensions.length).fill('')
 a[0]='60';a[6]='10'
 assert(matches({score:60,roe:10},a))
 assert(!matches({score:70,roe:null},a))
@@ -70,4 +70,32 @@ for(const weights of Object.values(profiles)){
 }
 delete globalThis.saved
 console.log('OK: señales, límites, vigencia y desglose para 392 activos × 4 perfiles')
+`)
+eval(['engine','filings','guidance'].map(n=>fs.readFileSync('docs/'+n+'.js','utf8')).join('\n')+`
+function readLocal(){return null}
+const g=guidance, snapshotDate='2026-12-18'
+for(const t of Object.keys(filings)){
+ const list=g.asOf(t,snapshotDate),s=g.score(list)
+ assert.equal(s.n,t==='UPST'?5:8)
+ assert(s.value>=0&&s.value<=100&&s.pending)
+ assert(list.every(x=>!x.closed||x.plans.every(p=>p[0]<x.reported)))
+ assert.equal(list.filter(x=>x.k==='ingresos'&&ok(x.cons)).length,8)
+ console.log(t, s.value, s.wins, s.n, s.pending.period)
+}
+assert.equal(g.outcome(99,[99,101]),'Cumplió')
+assert.equal(g.outcome(101,[99,101]),'Cumplió')
+assert.equal(g.outcome(null,[99,101]),'Pendiente')
+assert.equal(g.outcome(5,null),'Sin guía')
+const fy=(d,i)=>g.asOf('UPST',d,i).find(x=>x.period==='2025FY'&&x.k==='ingresos')
+assert.equal(fy('2025-08-06').r[0],1055)
+assert.equal(fy('2025-11-05').r[0],1035)
+assert.equal(fy('2026-02-10',true).r[0],1000)
+assert.equal(fy('2026-02-09').a,null)
+assert.equal(fy('2026-02-10').status,'Superó')
+assert.equal(g.score(g.asOf('UPST','2025-08-06')).value,null)
+const header='ticker,periodo,metrica,fecha_guia,min,max,fuente_guia,fecha_real,real,fuente_real,consenso,fuente_consenso'
+const record='ABC,2025Q2,ingresos,2025-05-12,20,25,https://example.org/a,2025-08-05,21,https://example.org/b,,'
+assert.equal(g.mergeCSV([header,record].join(String.fromCharCode(10))).at(-1).a,21)
+for(const bad of ['2025-08-05','2025-09-01','2025-02-30'])assert.throws(()=>g.mergeCSV([header,record.replace('2025-05-12',bad)].join(String.fromCharCode(10))))
+console.log('OK: guidance, fechas de corte, revisiones, consenso e importación')
 `)

@@ -167,3 +167,14 @@ aside strong svg{width:27px}
 #deskRows td:first-child{min-width:110px}#deskRows td small{max-width:130px}
 nav a.on{box-shadow:inset 3px 0 var(--a)}
 @media(max-width:700px){.tfLine{grid-template-columns:1fr}.modelRow{grid-template-columns:1fr}.votes td:first-child{max-width:112px;white-space:normal}.deskFilters{grid-template-columns:1fr 1fr}.deskFilters label{min-width:0}.launch{font-size:12px}#deskRows td small{max-width:94px}}
+
+.guid label{display:grid;gap:5px;color:var(--m);font-size:12px}
+.guid .bar{align-items:end}
+.gtable{margin:12px 0}
+.gtable td,.gtable th{padding:11px 14px}
+.gtable td small{max-width:none}
+#gBody h3{color:var(--m);font-size:13px}
+#gBody article,#gBody .advanced,.gmini{margin:14px 0}
+#gBody input[type=file]{max-width:100%}
+#gError{color:var(--r)}
+@media(max-width:640px){.guid label,.guid select,.guid input{width:100%;min-width:0}.gtable td:first-child,.gtable th:first-child{min-width:88px}.gtable td,.gtable th{padding:9px}}
